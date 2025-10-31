@@ -4,6 +4,7 @@ import { BrowserRouter, Routes, Route } from "react-router-dom";
 import axios from "axios";
 import ProductSections from "@/components/ProductSections";
 import RecipeAssistant from "@/components/RecipeAssistant";
+import MapMarkets from "@/components/MapMarkets";
 import { STORES, PDF_CATALOGS } from "@/mock";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -25,10 +26,14 @@ const AppPage = () => {
   // location state
   const [coords, setCoords] = useState(() => {
     const raw = localStorage.getItem("coords");
-    return raw ? JSON.parse(raw) : { lat: 48.1486, lng: 17.1077 }; // Bratislava center fallback
+    return raw ? JSON.parse(raw) : { lat: 48.1486, lng: 17.1077 };
   });
   const [address, setAddress] = useState(() => localStorage.getItem("address") || "Bratislava, SK");
   const [radius, setRadius] = useState(() => Number(localStorage.getItem("radius") || 3));
+
+  // auth mock
+  const [email, setEmail] = useState("");
+  const [registeredEmail, setRegisteredEmail] = useState(() => localStorage.getItem("registeredEmail") || "");
 
   // cart
   const [cartOpen, setCartOpen] = useState(false);
@@ -56,6 +61,14 @@ const AppPage = () => {
     });
   };
 
+  const register = (e) => {
+    e?.preventDefault?.();
+    if (!email.trim()) return;
+    localStorage.setItem("registeredEmail", email.trim());
+    setRegisteredEmail(email.trim());
+    toast({ title: "Registracija uspešna", description: email.trim() });
+  };
+
   // get hello from backend just to verify wiring (no dependency)
   useEffect(() => {
     const helloWorldApi = async () => {
@@ -78,9 +91,7 @@ const AppPage = () => {
         setCoords(next);
         localStorage.setItem("coords", JSON.stringify(next));
       },
-      () => {
-        // ignore errors (user denied)
-      },
+      () => {},
       { enableHighAccuracy: true, timeout: 5000 },
     );
   }, []);
@@ -98,7 +109,6 @@ const AppPage = () => {
   const handleManualAddress = (val) => {
     setAddress(val);
     localStorage.setItem("address", val);
-    // If user enters "lat, lng", parse it
     const parts = val.split(",").map((s) => s.trim());
     if (parts.length === 2) {
       const lat = parseFloat(parts[0]);
@@ -127,6 +137,17 @@ const AppPage = () => {
               <span className="font-semibold logo-text leading-4">Katalozi</span>
               <span className="text-xs text-muted-foreground leading-4">PWA za markete</span>
             </div>
+          </div>
+
+          <div className="hidden md:flex items-center gap-2 mx-3">
+            {!registeredEmail ? (
+              <form onSubmit={register} className="flex items-center gap-2">
+                <Input value={email} onChange={(e)=>setEmail(e.target.value)} placeholder="Email za registraciju" className="w-[220px]" />
+                <Button type="submit" className="bg-orange-500 hover:bg-orange-600">Registruj se</Button>
+              </form>
+            ) : (
+              <Badge variant="secondary">Registrovan: {registeredEmail}</Badge>
+            )}
           </div>
 
           <div className="flex-1" />
@@ -186,6 +207,14 @@ const AppPage = () => {
 
         {/* Mobile controls */}
         <div className="container-page md:hidden flex flex-col gap-2 pb-3">
+          {!registeredEmail ? (
+            <form onSubmit={register} className="flex items-center gap-2">
+              <Input value={email} onChange={(e)=>setEmail(e.target.value)} placeholder="Email za registraciju" />
+              <Button type="submit" className="bg-orange-500 hover:bg-orange-600">Registruj</Button>
+            </form>
+          ) : (
+            <Badge variant="secondary">Registrovan: {registeredEmail}</Badge>
+          )}
           <div className="flex items-center gap-2">
             <MapPin className="w-4 h-4 text-muted-foreground" />
             <Input value={address} onChange={(e) => handleManualAddress(e.target.value)} placeholder="Unesi adresu ili lat, lng" />
@@ -202,7 +231,7 @@ const AppPage = () => {
       <main className="container-page space-y-10">
         <ProductSections userLocation={coords} radiusKm={radius} onAddToCart={addToCart} />
 
-        <RecipeAssistant userLocation={coords} radiusKm={radius} onAddToCart={addToCart} />
+        <RecipeAssistant userLocation={coords} radiusKm={radius} onAddToCart={addToCart} isRegistered={!!registeredEmail} />
 
         {/* PDF catalogs */}
         <section className="space-y-3">
@@ -232,6 +261,9 @@ const AppPage = () => {
             ))}
           </div>
         </section>
+
+        {/* Map section below catalogs - ideal za pregled lokacije bez smetnje */}
+        <MapMarkets initialCoords={coords} />
       </main>
 
       <footer className="mt-16 border-t">

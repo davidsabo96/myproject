@@ -1,9 +1,9 @@
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { Carousel, CarouselContent, CarouselItem, CarouselNext, CarouselPrevious } from "@/components/ui/carousel";
+import { Carousel, CarouselContent, CarouselItem } from "@/components/ui/carousel";
 import { PRODUCTS, STORES, storesWithinRadius, cheapestOfferForProduct } from "@/mock";
 import { ShoppingCart } from "lucide-react";
 
@@ -92,20 +92,16 @@ function CompactProductCard({ p, allowedStores, onAdd }) {
   );
 }
 
-function RowCarousel({ items, allowedStores, onAdd }) {
+function RowCarousel({ items, onApi, children }) {
   return (
-    <Carousel opts={{ align: "start", dragFree: true, containScroll: "trimSnaps" }} className="w-full">
+    <Carousel opts={{ align: "start", containScroll: "trimSnaps" }} setApi={onApi} className="w-full">
       <CarouselContent className="-ml-2 md:-ml-3">
-        {items.map((p) => (
-          <CarouselItem key={p.id} className="pl-2 md:pl-3 basis-[88px] md:basis-[156px] lg:basis-[188px]">
-            <CompactProductCard p={p} allowedStores={allowedStores} onAdd={onAdd} />
+        {items.map((child, idx) => (
+          <CarouselItem key={idx} className="pl-2 md:pl-3 basis-[88px] md:basis-[156px] lg:basis-[188px]">
+            {typeof child === "function" ? child() : child}
           </CarouselItem>
         ))}
       </CarouselContent>
-      <div className="hidden md:block">
-        <CarouselPrevious className="left-0" />
-        <CarouselNext className="right-0" />
-      </div>
     </Carousel>
   );
 }
@@ -118,20 +114,47 @@ export default function ProductSections({ userLocation, radiusKm = 3, onAddToCar
   const saleRows = rowsFromList(sale, 3, 10);
   const regularRows = rowsFromList(regular, 3, 10);
 
+  // Sync across rows: when one row selects a snap, others follow
+  const saleApis = useRef([]);
+  const regularApis = useRef([]);
+
+  useEffect(() => {
+    function bindSync(apisRef) {
+      const apis = apisRef.current.filter(Boolean);
+      apis.forEach((api, idx) => {
+        api.off("select");
+        api.on("select", () => {
+          const snap = api.selectedScrollSnap();
+          apis.forEach((other, j) => {
+            if (j !== idx) {
+              other.scrollTo(snap);
+            }
+          });
+        });
+      });
+    }
+    bindSync(saleApis);
+    bindSync(regularApis);
+  });
+
   return (
     <div className="space-y-8">
-      <Section title="🛒 Akcijski katalog" subtitle="3 reda × 10 proizvoda; na mobilnom 4 kartice vidljive + skrol">
+      <Section title="🛒 Akcijski katalog" subtitle="3 reda × 10 proizvoda; sinhronizovan skrol">
         <div className="space-y-3">
           {saleRows.map((row, idx) => (
-            <RowCarousel key={idx} items={row} allowedStores={allowedStores} onAdd={onAddToCart} />
+            <RowCarousel key={idx} onApi={(api) => (saleApis.current[idx] = api)} items={row.map((p) => () => (
+              <CompactProductCard p={p} allowedStores={allowedStores} onAdd={onAddToCart} />
+            ))} />
           ))}
         </div>
       </Section>
 
-      <Section title="🛍️ Redovni katalog" subtitle="3 reda × 10 proizvoda; na mobilnom 4 kartice vidljive + skrol">
+      <Section title="🛍️ Redovni katalog" subtitle="3 reda × 10 proizvoda; sinhronizovan skrol">
         <div className="space-y-3">
           {regularRows.map((row, idx) => (
-            <RowCarousel key={idx} items={row} allowedStores={allowedStores} onAdd={onAddToCart} />
+            <RowCarousel key={idx} onApi={(api) => (regularApis.current[idx] = api)} items={row.map((p) => () => (
+              <CompactProductCard p={p} allowedStores={allowedStores} onAdd={onAddToCart} />
+            ))} />
           ))}
         </div>
       </Section>

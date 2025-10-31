@@ -7,7 +7,7 @@ import { Badge } from "@/components/ui/badge";
 import { mockAISuggest, searchByIngredients } from "@/mock";
 import { Wand2, ShoppingCart } from "lucide-react";
 
-export default function RecipeAssistant({ userLocation, radiusKm = 3, onAddToCart }) {
+export default function RecipeAssistant({ userLocation, radiusKm = 3, onAddToCart, isRegistered }) {
   const [text, setText] = useState("");
   const [useAI, setUseAI] = useState(true);
   const [loading, setLoading] = useState(false);
@@ -22,11 +22,20 @@ export default function RecipeAssistant({ userLocation, radiusKm = 3, onAddToCar
     try {
       let ai = [];
       if (useAI) {
-        // MOCKED AI: will be replaced with real LLM via Emergent key later
-        const out = await mockAISuggest(text);
+        const out = await mockAISuggest(text); // MOCKED AI
         ai = out.suggestions || [];
       }
-      const cheapest = searchByIngredients(text, userLocation, radiusKm);
+      let cheapest = searchByIngredients(text, userLocation, radiusKm);
+
+      // gating: allow first run for unregistered users; afterwards limit to 1 result
+      if (!isRegistered) {
+        const count = Number(localStorage.getItem("recipeRuns") || 0) + 1;
+        localStorage.setItem("recipeRuns", String(count));
+        if (count > 1) {
+          cheapest = cheapest.slice(0, 1);
+        }
+      }
+
       setAiOut(ai);
       setResults(cheapest);
     } finally {
@@ -45,6 +54,9 @@ export default function RecipeAssistant({ userLocation, radiusKm = 3, onAddToCar
         </div>
       </div>
       <Textarea value={text} onChange={(e) => setText(e.target.value)} placeholder="Unesi sastojke, npr: 500g brašna, 3 jaja, mleko..." className="min-h-[100px]" />
+      {!isRegistered ? (
+        <div className="text-xs text-muted-foreground">Isprobajte prvi recept i automatizaciju, za više morate da se registrujete.</div>
+      ) : null}
       <Button disabled={disabled || loading} onClick={run} className="bg-orange-500 hover:bg-orange-600 w-fit">{loading ? "Pretraga..." : "Pronađi najjeftinije"}</Button>
 
       {useAI && aiOut.length > 0 ? (
