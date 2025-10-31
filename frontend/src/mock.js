@@ -11,84 +11,57 @@ export const STORES = [
   { id: "terno1", name: "Terno", lat: 48.1602, lng: 17.1455 },
 ];
 
-const img = (label) => `https://placehold.co/600x400/png?text=${encodeURIComponent(label)}`;
+const img = (label) => `https://placehold.co/300x200/png?text=${encodeURIComponent(label)}`;
+
+function pickStores(n = 3) {
+  const ids = STORES.map((s) => s.id);
+  const out = new Set();
+  while (out.size < Math.min(n, ids.length)) {
+    out.add(ids[Math.floor(Math.random() * ids.length)]);
+  }
+  return Array.from(out);
+}
+
+function priceFromBase(base) {
+  const delta = (Math.random() * 0.4 - 0.2) * base; // ±20%
+  return Math.max(0.2, +(base + delta).toFixed(2));
+}
+
+function makeProduct(name, type, idx) {
+  const base = type === "sale" ? 2.0 : 2.2; // arbitrary base
+  const stores = pickStores(3);
+  const offers = stores.map((sid, i) => ({ storeId: sid, price: priceFromBase(base + i * 0.1) }));
+  return {
+    id: `${type}_${name}_${idx}`.replace(/\s+/g, "_"),
+    name,
+    img: img(name),
+    type,
+    offers,
+  };
+}
+
+const SALE_NAMES = [
+  "Banane","Jabuke","Kruh","Mleko","Sok","Sir","Šunka","Jogurt","Čokolada","Maslac",
+  "Šećer","Piletina","Kafa","Čips","Tuna","Pecivo","Keks","Puding","Majonez","Kečap"
+];
+const REGULAR_NAMES = [
+  "Ulje","Brašno","So","Paradajz","Pirinač","Krompir","Mrkva","Jaja","Luk","Pavlaka",
+  "Sirće","Testenina","Pasulj","Grašak","Soja","Paprika","Krastavac","Kupus","Nutelа","Jogurt"
+];
+
+function buildList(names, type, count) {
+  const list = [];
+  for (let i = 0; i < count; i++) {
+    const baseName = names[i % names.length];
+    const name = i < names.length ? baseName : `${baseName} ${Math.floor(i / names.length) + 1}`;
+    list.push(makeProduct(name, type, i));
+  }
+  return list;
+}
 
 export const PRODUCTS = [
-  // Akcijski
-  { id: "p_banane", name: "Banane", img: img("Banane"), type: "sale", offers: [
-    { storeId: "tesco1", price: 1.10 }, { storeId: "kaufland1", price: 1.15 }, { storeId: "lidl1", price: 1.05 }
-  ]},
-  { id: "p_jabuke", name: "Jabuke", img: img("Jabuke"), type: "sale", offers: [
-    { storeId: "tesco1", price: 1.20 }, { storeId: "kaufland1", price: 1.25 }
-  ]},
-  { id: "p_kruh", name: "Kruh", img: img("Kruh"), type: "sale", offers: [
-    { storeId: "billa1", price: 0.70 }, { storeId: "lidl1", price: 0.75 }
-  ]},
-  { id: "p_mleko", name: "Mleko", img: img("Mleko"), type: "sale", offers: [
-    { storeId: "tesco1", price: 0.90 }, { storeId: "lidl1", price: 0.88 }
-  ]},
-  { id: "p_sok", name: "Sok", img: img("Sok"), type: "sale", offers: [
-    { storeId: "billa1", price: 1.50 }, { storeId: "kaufland1", price: 1.45 }
-  ]},
-  { id: "p_sir", name: "Sir", img: img("Sir"), type: "sale", offers: [
-    { storeId: "tesco1", price: 2.20 }, { storeId: "lidl1", price: 2.15 }
-  ]},
-  { id: "p_sunka", name: "Šunka", img: img("Šunka"), type: "sale", offers: [
-    { storeId: "kaufland1", price: 1.90 }, { storeId: "billa1", price: 1.85 }
-  ]},
-  { id: "p_jogurt", name: "Jogurt", img: img("Jogurt"), type: "sale", offers: [
-    { storeId: "tesco1", price: 0.95 }, { storeId: "lidl1", price: 0.92 }
-  ]},
-  { id: "p_cokolada", name: "Čokolada", img: img("Čokolada"), type: "sale", offers: [
-    { storeId: "coop1", price: 1.20 }, { storeId: "tesco1", price: 1.25 }, { storeId: "lidl1", price: 1.18 }
-  ]},
-  { id: "p_maslac", name: "Maslac", img: img("Maslac"), type: "sale", offers: [
-    { storeId: "billa1", price: 2.10 }, { storeId: "kaufland1", price: 2.05 }
-  ]},
-  { id: "p_secer", name: "Šećer", img: img("Šećer"), type: "sale", offers: [
-    { storeId: "tesco1", price: 0.85 }, { storeId: "metro1", price: 0.80 }, { storeId: "lidl1", price: 0.82 }
-  ]},
-  { id: "p_piletina", name: "Piletina", img: img("Piletina"), type: "sale", offers: [
-    { storeId: "kaufland1", price: 4.50 }, { storeId: "tesco1", price: 4.60 }
-  ]},
-
-  // Redovni
-  { id: "p_ulje", name: "Ulje", img: img("Ulje"), type: "regular", offers: [
-    { storeId: "lidl1", price: 2.00 }, { storeId: "tesco1", price: 1.95 }, { storeId: "coop1", price: 2.05 }
-  ]},
-  { id: "p_brasno", name: "Brašno", img: img("Brašno"), type: "regular", offers: [
-    { storeId: "tesco1", price: 1.10 }, { storeId: "billa1", price: 1.08 }, { storeId: "terno1", price: 1.12 }
-  ]},
-  { id: "p_so", name: "So", img: img("So"), type: "regular", offers: [
-    { storeId: "billa1", price: 0.40 }, { storeId: "lidl1", price: 0.42 }, { storeId: "coop1", price: 0.41 }
-  ]},
-  { id: "p_paradajz", name: "Paradajz", img: img("Paradajz"), type: "regular", offers: [
-    { storeId: "kaufland1", price: 2.50 }, { storeId: "tesco1", price: 2.45 }, { storeId: "metro1", price: 2.55 }
-  ]},
-  { id: "p_pirinac", name: "Pirinač", img: img("Pirinač"), type: "regular", offers: [
-    { storeId: "metro1", price: 1.60 }, { storeId: "lidl1", price: 1.55 }, { storeId: "coop1", price: 1.62 }
-  ]},
-  { id: "p_krompir", name: "Krompir", img: img("Krompir"), type: "regular", offers: [
-    { storeId: "tesco1", price: 1.30 }, { storeId: "lidl1", price: 1.28 }, { storeId: "terno1", price: 1.35 }
-  ]},
-  { id: "p_mrkva", name: "Mrkva", img: img("Mrkva"), type: "regular", offers: [
-    { storeId: "kaufland1", price: 1.20 }, { storeId: "billa1", price: 1.18 }, { storeId: "coop1", price: 1.25 }
-  ]},
-  { id: "p_jaja", name: "Jaja", img: img("Jaja"), type: "regular", offers: [
-    { storeId: "tesco1", price: 2.80 }, { storeId: "lidl1", price: 2.75 }, { storeId: "terno1", price: 2.78 }
-  ]},
-  { id: "p_luk", name: "Luk", img: img("Luk"), type: "regular", offers: [
-    { storeId: "coop1", price: 0.90 }, { storeId: "tesco1", price: 0.95 }
-  ]},
-  { id: "p_pavlaka", name: "Pavlaka", img: img("Pavlaka"), type: "regular", offers: [
-    { storeId: "billa1", price: 1.20 }, { storeId: "kaufland1", price: 1.18 }
-  ]},
-  { id: "p_sirce", name: "Sirće", img: img("Sirće"), type: "regular", offers: [
-    { storeId: "tesco1", price: 0.75 }, { storeId: "lidl1", price: 0.70 }
-  ]},
-  { id: "p_testenina", name: "Testenina", img: img("Testenina"), type: "regular", offers: [
-    { storeId: "metro1", price: 1.10 }, { storeId: "kaufland1", price: 1.12 }
-  ]},
+  ...buildList(SALE_NAMES, "sale", 30),
+  ...buildList(REGULAR_NAMES, "regular", 30),
 ];
 
 export const PDF_CATALOGS = {
@@ -174,15 +147,13 @@ export function searchByIngredients(ingredients, userLocation, radiusKm) {
   return results;
 }
 
-// Very simple mocked "AI" suggestor to demonstrate UX; will be replaced by real LLM later
+// Mocked AI
 export async function mockAISuggest(recipeText) {
   const text = recipeText.toLowerCase();
-  const base = PRODUCTS.map((p) => p.name.toLowerCase());
-  const found = base.filter((n) => text.includes(n));
   const suggestions = [];
-  if (found.includes("brašno")) suggestions.push({ from: "Brašno", to: "Integralno brašno" });
-  if (found.includes("mleko")) suggestions.push({ from: "Mleko", to: "Biljno mleko" });
-  if (found.includes("sir")) suggestions.push({ from: "Sir", to: "Posni sir" });
-  if (found.includes("šećer")) suggestions.push({ from: "Šećer", to: "Smeđi šećer" });
+  if (text.includes("brašno")) suggestions.push({ from: "Brašno", to: "Integralno brašno" });
+  if (text.includes("mleko")) suggestions.push({ from: "Mleko", to: "Biljno mleko" });
+  if (text.includes("sir")) suggestions.push({ from: "Sir", to: "Posni sir" });
+  if (text.includes("šećer")) suggestions.push({ from: "Šećer", to: "Smeđi šećer" });
   return { suggestions };
 }
