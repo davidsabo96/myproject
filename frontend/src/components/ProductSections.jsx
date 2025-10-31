@@ -32,45 +32,48 @@ export default function ProductSections({ userLocation, radiusKm = 3, onAddToCar
   const sale = useMemo(() => PRODUCTS.filter((p) => p.type === "sale"), []);
   const regular = useMemo(() => PRODUCTS.filter((p) => p.type === "regular"), []);
 
-  // We want 3 rows x 4 columns visible before first horizontal scroll = 12 items per page
+  // 3 rows x 4 columns per page (12). Smaller cards so 4 are visible before scroll on common widths.
   const perPage = 12;
 
   const renderPageGrid = (items) => (
-    <div className="grid grid-cols-4 grid-rows-3 gap-4 min-w-[940px]">
+    <div
+      className="grid grid-rows-3 gap-3 min-w-[720px]"
+      style={{ gridTemplateColumns: "repeat(4, 180px)" }}
+    >
       {items.map((p) => {
         const best = cheapestOfferForProduct(p, allowedStores);
         const bestStore = STORES.find((s) => s.id === best?.storeId);
         return (
-          <Card key={p.id} className="bg-card hover:shadow-lg transition-shadow">
+          <Card key={p.id} className="bg-card hover:shadow-md transition-shadow">
             <CardHeader className="p-0">
-              <img src={p.img} alt={p.name} className="w-full h-36 object-cover rounded-t-md" />
+              <img src={p.img} alt={p.name} className="w-full h-28 object-cover rounded-t-md" />
             </CardHeader>
-            <CardContent className="p-3">
+            <CardContent className="p-2">
               <div className="flex items-center justify-between mb-1">
-                <CardTitle className="text-base font-semibold line-clamp-1">{p.name}</CardTitle>
+                <CardTitle className="text-sm font-semibold line-clamp-1">{p.name}</CardTitle>
                 {p.type === "sale" ? (
-                  <Badge className="bg-orange-500 text-white">Akcija</Badge>
+                  <Badge className="bg-orange-500 text-white h-5 px-2 text-[11px]">Akcija</Badge>
                 ) : (
-                  <Badge variant="secondary">Redovno</Badge>
+                  <Badge variant="secondary" className="h-5 px-2 text-[11px]">Redovno</Badge>
                 )}
               </div>
               {best ? (
-                <div className="text-sm text-muted-foreground">
+                <div className="text-[12px] text-muted-foreground">
                   Najniže: <span className="font-medium text-foreground">{best.price.toFixed(2)} €</span>
                   {bestStore ? <span className="ml-1">@ {bestStore.name}</span> : null}
                 </div>
               ) : (
-                <div className="text-sm text-destructive">Nema ponude u krugu</div>
+                <div className="text-[12px] text-destructive">Nema ponude u krugu</div>
               )}
-              <div className="flex gap-2 mt-3">
-                <Button size="sm" className="bg-orange-500 hover:bg-orange-600" onClick={() => {
+              <div className="flex gap-2 mt-2">
+                <Button size="sm" className="bg-orange-500 hover:bg-orange-600 h-8 px-2 text-[12px]" onClick={() => {
                   if (best && bestStore) {
                     onAddToCart({ name: p.name, store: bestStore.name, price: best.price });
                   }
                 }}>
                   <ShoppingCart className="w-4 h-4 mr-1" /> Dodaj
                 </Button>
-                <Button size="sm" variant="secondary" onClick={() => { setActiveProduct(p); setOpen(true); }}>
+                <Button size="sm" variant="secondary" className="h-8 px-2 text-[12px]" onClick={() => { setActiveProduct(p); setOpen(true); }}>
                   <Info className="w-4 h-4 mr-1" /> Detalji
                 </Button>
               </div>
@@ -85,7 +88,7 @@ export default function ProductSections({ userLocation, radiusKm = 3, onAddToCar
     const pages = chunk(items, perPage);
     return (
       <ScrollArea className="w-full">
-        <div className="flex gap-6 pb-2 pr-4 overflow-x-auto">
+        <div className="flex gap-5 pb-2 pr-4 overflow-x-auto">
           {pages.map((page, idx) => (
             <div key={idx} className="flex-shrink-0">
               {renderPageGrid(page)}
@@ -98,10 +101,10 @@ export default function ProductSections({ userLocation, radiusKm = 3, onAddToCar
 
   return (
     <div className="space-y-8">
-      <Section title="🛒 Akcijski katalog" subtitle="Top ponude u blizini">
+      <Section title="🛒 Akcijski katalog" subtitle="Top ponude u blizini (10+ proizvoda)">
         {renderRow(sale)}
       </Section>
-      <Section title="🛍️ Redovni katalog" subtitle="Standardne cene">
+      <Section title="🛍️ Redovni katalog" subtitle="Standardne cene (10+ proizvoda)">
         {renderRow(regular)}
       </Section>
 
