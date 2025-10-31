@@ -3,9 +3,9 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { ScrollArea } from "@/components/ui/scroll-area";
-import { ShoppingCart } from "lucide-react";
+import { Carousel, CarouselContent, CarouselItem, CarouselNext, CarouselPrevious } from "@/components/ui/carousel";
 import { PRODUCTS, STORES, storesWithinRadius, cheapestOfferForProduct } from "@/mock";
+import { ShoppingCart } from "lucide-react";
 
 const Section = ({ title, subtitle, children }) => (
   <div className="mb-8">
@@ -21,9 +21,7 @@ function rowsFromList(list, rows = 3, perRow = 10) {
   const out = [];
   const needed = rows * perRow;
   const src = list.slice(0, needed);
-  for (let r = 0; r < rows; r++) {
-    out.push(src.slice(r * perRow, (r + 1) * perRow));
-  }
+  for (let r = 0; r < rows; r++) out.push(src.slice(r * perRow, (r + 1) * perRow));
   return out;
 }
 
@@ -34,29 +32,28 @@ function CompactProductCard({ p, allowedStores, onAdd }) {
 
   return (
     <>
-      <Card className="bg-card hover:shadow-md transition-shadow w-[92px] md:w-[160px] lg:w-[180px] cursor-pointer" onClick={() => setOpen(true)}>
+      <Card className="bg-card hover:shadow-md transition-shadow w-[80px] md:w-[150px] lg:w-[180px] cursor-pointer" onClick={() => setOpen(true)}>
         <CardHeader className="p-0">
-          <img src={p.img} alt={p.name} className="w-full h-[64px] md:h-[96px] lg:h-[110px] object-cover rounded-t-md" />
+          <img src={p.img} alt={p.name} className="w-full h-[56px] md:h-[90px] lg:h-[110px] object-cover rounded-t-md" />
         </CardHeader>
         <CardContent className="p-2 md:p-3">
           <div className="flex items-center justify-between mb-1">
-            <CardTitle className="text-[11px] md:text-sm font-semibold line-clamp-1">{p.name}</CardTitle>
+            <CardTitle className="text-[10px] md:text-sm font-semibold line-clamp-1">{p.name}</CardTitle>
             {p.type === "sale" ? (
-              <Badge className="bg-orange-500 text-white h-5 px-2 text-[10px] md:text-[11px]">Akcija</Badge>
+              <Badge className="bg-orange-500 text-white h-5 px-2 text-[9px] md:text-[11px]">Akcija</Badge>
             ) : (
-              <Badge variant="secondary" className="h-5 px-2 text-[10px] md:text-[11px]">Redovno</Badge>
+              <Badge variant="secondary" className="h-5 px-2 text-[9px] md:text-[11px]">Redovno</Badge>
             )}
           </div>
           {best ? (
-            <div className="text-[10px] md:text-[12px] text-muted-foreground">
+            <div className="text-[9px] md:text-[12px] text-muted-foreground">
               Najniže: <span className="font-medium text-foreground">{best.price.toFixed(2)} €</span>
-              {bestStore ? <span className="ml-1 hidden md:inline">@ {bestStore.name}</span> : null}
             </div>
           ) : (
-            <div className="text-[10px] text-destructive">Nema u krugu</div>
+            <div className="text-[9px] text-destructive">Nema u krugu</div>
           )}
           <div className="mt-2">
-            <Button size="sm" className="bg-orange-500 hover:bg-orange-600 h-7 px-2 text-[11px] w-full" onClick={(e) => {
+            <Button size="sm" className="bg-orange-500 hover:bg-orange-600 h-7 px-2 text-[10px] w-full" onClick={(e) => {
               e.stopPropagation();
               if (best && bestStore) onAdd({ name: p.name, store: bestStore.name, price: best.price });
             }}>
@@ -95,6 +92,24 @@ function CompactProductCard({ p, allowedStores, onAdd }) {
   );
 }
 
+function RowCarousel({ items, allowedStores, onAdd }) {
+  return (
+    <Carousel opts={{ align: "start", dragFree: true, containScroll: "trimSnaps" }} className="w-full">
+      <CarouselContent className="-ml-2 md:-ml-3">
+        {items.map((p) => (
+          <CarouselItem key={p.id} className="pl-2 md:pl-3 basis-[88px] md:basis-[156px] lg:basis-[188px]">
+            <CompactProductCard p={p} allowedStores={allowedStores} onAdd={onAdd} />
+          </CarouselItem>
+        ))}
+      </CarouselContent>
+      <div className="hidden md:block">
+        <CarouselPrevious className="left-0" />
+        <CarouselNext className="right-0" />
+      </div>
+    </Carousel>
+  );
+}
+
 export default function ProductSections({ userLocation, radiusKm = 3, onAddToCart }) {
   const allowedStores = useMemo(() => storesWithinRadius(userLocation, radiusKm).map((s) => s.id), [userLocation, radiusKm]);
   const sale = useMemo(() => PRODUCTS.filter((p) => p.type === "sale"), []);
@@ -103,29 +118,20 @@ export default function ProductSections({ userLocation, radiusKm = 3, onAddToCar
   const saleRows = rowsFromList(sale, 3, 10);
   const regularRows = rowsFromList(regular, 3, 10);
 
-  const Row = ({ items }) => (
-    <ScrollArea className="w-full">
-      <div className="flex gap-3 pb-2 pr-3 overflow-x-auto">
-        {items.map((p) => (
-          <CompactProductCard key={p.id} p={p} allowedStores={allowedStores} onAdd={onAddToCart} />
-        ))}
-      </div>
-    </ScrollArea>
-  );
-
   return (
     <div className="space-y-8">
-      <Section title="🛒 Akcijski katalog" subtitle="3 reda × 10 proizvoda, 4 vidna (mobilno) sa skrolom">
+      <Section title="🛒 Akcijski katalog" subtitle="3 reda × 10 proizvoda; na mobilnom 4 kartice vidljive + skrol">
         <div className="space-y-3">
           {saleRows.map((row, idx) => (
-            <Row key={idx} items={row} />
+            <RowCarousel key={idx} items={row} allowedStores={allowedStores} onAdd={onAddToCart} />
           ))}
         </div>
       </Section>
-      <Section title="🛍️ Redovni katalog" subtitle="3 reda × 10 proizvoda, 4 vidna (mobilno) sa skrolom">
+
+      <Section title="🛍️ Redovni katalog" subtitle="3 reda × 10 proizvoda; na mobilnom 4 kartice vidljive + skrol">
         <div className="space-y-3">
           {regularRows.map((row, idx) => (
-            <Row key={idx} items={row} />
+            <RowCarousel key={idx} items={row} allowedStores={allowedStores} onAdd={onAddToCart} />
           ))}
         </div>
       </Section>
