@@ -11,56 +11,83 @@ export const STORES = [
   { id: "terno1", name: "Terno", lat: 48.1602, lng: 17.1455 },
 ];
 
+const img = (label) => `https://placehold.co/600x400/png?text=${encodeURIComponent(label)}`;
+
 export const PRODUCTS = [
   // Akcijski
-  { id: "p_banane", name: "Banane", img: "https://images.unsplash.com/photo-1571772805064-207c8435df79?q=80&w=300&auto=format&fit=crop", type: "sale", offers: [
+  { id: "p_banane", name: "Banane", img: img("Banane"), type: "sale", offers: [
     { storeId: "tesco1", price: 1.10 }, { storeId: "kaufland1", price: 1.15 }, { storeId: "lidl1", price: 1.05 }
   ]},
-  { id: "p_jabuke", name: "Jabuke", img: "https://images.unsplash.com/photo-1567306226416-28f0efdc88ce?q=80&w=300&auto=format&fit=crop", type: "sale", offers: [
+  { id: "p_jabuke", name: "Jabuke", img: img("Jabuke"), type: "sale", offers: [
     { storeId: "tesco1", price: 1.20 }, { storeId: "kaufland1", price: 1.25 }
   ]},
-  { id: "p_kruh", name: "Kruh", img: "https://images.unsplash.com/photo-1549931319-a545dcf3bc73?q=80&w=300&auto=format&fit=crop", type: "sale", offers: [
+  { id: "p_kruh", name: "Kruh", img: img("Kruh"), type: "sale", offers: [
     { storeId: "billa1", price: 0.70 }, { storeId: "lidl1", price: 0.75 }
   ]},
-  { id: "p_mleko", name: "Mleko", img: "https://images.unsplash.com/photo-1550581190-9c1c48d21d6c?q=80&w=300&auto=format&fit=crop", type: "sale", offers: [
+  { id: "p_mleko", name: "Mleko", img: img("Mleko"), type: "sale", offers: [
     { storeId: "tesco1", price: 0.90 }, { storeId: "lidl1", price: 0.88 }
   ]},
-  { id: "p_sok", name: "Sok", img: "https://images.unsplash.com/photo-1571070851186-7c1b42a74435?q=80&w=300&auto=format&fit=crop", type: "sale", offers: [
+  { id: "p_sok", name: "Sok", img: img("Sok"), type: "sale", offers: [
     { storeId: "billa1", price: 1.50 }, { storeId: "kaufland1", price: 1.45 }
   ]},
-  { id: "p_sir", name: "Sir", img: "https://images.unsplash.com/photo-1604908176997-43191223e1d9?q=80&w=300&auto=format&fit=crop", type: "sale", offers: [
+  { id: "p_sir", name: "Sir", img: img("Sir"), type: "sale", offers: [
     { storeId: "tesco1", price: 2.20 }, { storeId: "lidl1", price: 2.15 }
   ]},
-  { id: "p_sunka", name: "Šunka", img: "https://images.unsplash.com/photo-1615937691194-97dbd2f1b9bd?q=80&w=300&auto=format&fit=crop", type: "sale", offers: [
+  { id: "p_sunka", name: "Šunka", img: img("Šunka"), type: "sale", offers: [
     { storeId: "kaufland1", price: 1.90 }, { storeId: "billa1", price: 1.85 }
   ]},
-  { id: "p_jogurt", name: "Jogurt", img: "https://images.unsplash.com/photo-1550583724-b2692b85b150?q=80&w=300&auto=format&fit=crop", type: "sale", offers: [
+  { id: "p_jogurt", name: "Jogurt", img: img("Jogurt"), type: "sale", offers: [
     { storeId: "tesco1", price: 0.95 }, { storeId: "lidl1", price: 0.92 }
   ]},
+  { id: "p_cokolada", name: "Čokolada", img: img("Čokolada"), type: "sale", offers: [
+    { storeId: "coop1", price: 1.20 }, { storeId: "tesco1", price: 1.25 }, { storeId: "lidl1", price: 1.18 }
+  ]},
+  { id: "p_maslac", name: "Maslac", img: img("Maslac"), type: "sale", offers: [
+    { storeId: "billa1", price: 2.10 }, { storeId: "kaufland1", price: 2.05 }
+  ]},
+  { id: "p_secer", name: "Šećer", img: img("Šećer"), type: "sale", offers: [
+    { storeId: "tesco1", price: 0.85 }, { storeId: "metro1", price: 0.80 }, { storeId: "lidl1", price: 0.82 }
+  ]},
+  { id: "p_piletina", name: "Piletina", img: img("Piletina"), type: "sale", offers: [
+    { storeId: "kaufland1", price: 4.50 }, { storeId: "tesco1", price: 4.60 }
+  ]},
+
   // Redovni
-  { id: "p_ulje", name: "Ulje", img: "https://images.unsplash.com/photo-1615486363876-6f8b12b5a92e?q=80&w=300&auto=format&fit=crop", type: "regular", offers: [
+  { id: "p_ulje", name: "Ulje", img: img("Ulje"), type: "regular", offers: [
     { storeId: "lidl1", price: 2.00 }, { storeId: "tesco1", price: 1.95 }, { storeId: "coop1", price: 2.05 }
   ]},
-  { id: "p_brasno", name: "Brašno", img: "https://images.unsplash.com/photo-1589733900485-cabf59f06ddb?q=80&w=300&auto=format&fit=crop", type: "regular", offers: [
+  { id: "p_brasno", name: "Brašno", img: img("Brašno"), type: "regular", offers: [
     { storeId: "tesco1", price: 1.10 }, { storeId: "billa1", price: 1.08 }, { storeId: "terno1", price: 1.12 }
   ]},
-  { id: "p_so", name: "So", img: "https://images.unsplash.com/photo-1541178735493-479c1a27ed4f?q=80&w=300&auto=format&fit=crop", type: "regular", offers: [
+  { id: "p_so", name: "So", img: img("So"), type: "regular", offers: [
     { storeId: "billa1", price: 0.40 }, { storeId: "lidl1", price: 0.42 }, { storeId: "coop1", price: 0.41 }
   ]},
-  { id: "p_paradajz", name: "Paradajz", img: "https://images.unsplash.com/photo-1546470426-9f6043d95e58?q=80&w=300&auto=format&fit=crop", type: "regular", offers: [
+  { id: "p_paradajz", name: "Paradajz", img: img("Paradajz"), type: "regular", offers: [
     { storeId: "kaufland1", price: 2.50 }, { storeId: "tesco1", price: 2.45 }, { storeId: "metro1", price: 2.55 }
   ]},
-  { id: "p_pirinac", name: "Pirinač", img: "https://images.unsplash.com/photo-1604335399105-a0d7b2409d5d?q=80&w=300&auto=format&fit=crop", type: "regular", offers: [
+  { id: "p_pirinac", name: "Pirinač", img: img("Pirinač"), type: "regular", offers: [
     { storeId: "metro1", price: 1.60 }, { storeId: "lidl1", price: 1.55 }, { storeId: "coop1", price: 1.62 }
   ]},
-  { id: "p_krompir", name: "Krompir", img: "https://images.unsplash.com/photo-1584270354949-c26b0e8c6b4a?q=80&w=300&auto=format&fit=crop", type: "regular", offers: [
+  { id: "p_krompir", name: "Krompir", img: img("Krompir"), type: "regular", offers: [
     { storeId: "tesco1", price: 1.30 }, { storeId: "lidl1", price: 1.28 }, { storeId: "terno1", price: 1.35 }
   ]},
-  { id: "p_mrkva", name: "Mrkva", img: "https://images.unsplash.com/photo-1542831371-29b0f74f9713?q=80&w=300&auto=format&fit=crop", type: "regular", offers: [
+  { id: "p_mrkva", name: "Mrkva", img: img("Mrkva"), type: "regular", offers: [
     { storeId: "kaufland1", price: 1.20 }, { storeId: "billa1", price: 1.18 }, { storeId: "coop1", price: 1.25 }
   ]},
-  { id: "p_jaja", name: "Jaja", img: "https://images.unsplash.com/photo-1517959105821-eaf2591984dd?q=80&w=300&auto=format&fit=crop", type: "regular", offers: [
+  { id: "p_jaja", name: "Jaja", img: img("Jaja"), type: "regular", offers: [
     { storeId: "tesco1", price: 2.80 }, { storeId: "lidl1", price: 2.75 }, { storeId: "terno1", price: 2.78 }
+  ]},
+  { id: "p_luk", name: "Luk", img: img("Luk"), type: "regular", offers: [
+    { storeId: "coop1", price: 0.90 }, { storeId: "tesco1", price: 0.95 }
+  ]},
+  { id: "p_pavlaka", name: "Pavlaka", img: img("Pavlaka"), type: "regular", offers: [
+    { storeId: "billa1", price: 1.20 }, { storeId: "kaufland1", price: 1.18 }
+  ]},
+  { id: "p_sirce", name: "Sirće", img: img("Sirće"), type: "regular", offers: [
+    { storeId: "tesco1", price: 0.75 }, { storeId: "lidl1", price: 0.70 }
+  ]},
+  { id: "p_testenina", name: "Testenina", img: img("Testenina"), type: "regular", offers: [
+    { storeId: "metro1", price: 1.10 }, { storeId: "kaufland1", price: 1.12 }
   ]},
 ];
 
@@ -124,7 +151,7 @@ export function cheapestOfferForProduct(product, allowedStoreIds) {
 export function searchByIngredients(ingredients, userLocation, radiusKm) {
   const allowedStores = storesWithinRadius(userLocation, radiusKm).map((s) => s.id);
   const terms = ingredients
-    .split(/[,\n]/)
+    .split(/[\,\n]/)
     .map((t) => t.trim().toLowerCase())
     .filter(Boolean);
 
@@ -149,7 +176,6 @@ export function searchByIngredients(ingredients, userLocation, radiusKm) {
 
 // Very simple mocked "AI" suggestor to demonstrate UX; will be replaced by real LLM later
 export async function mockAISuggest(recipeText) {
-  // Look for known items and propose one substitution if exists
   const text = recipeText.toLowerCase();
   const base = PRODUCTS.map((p) => p.name.toLowerCase());
   const found = base.filter((n) => text.includes(n));
@@ -157,5 +183,6 @@ export async function mockAISuggest(recipeText) {
   if (found.includes("brašno")) suggestions.push({ from: "Brašno", to: "Integralno brašno" });
   if (found.includes("mleko")) suggestions.push({ from: "Mleko", to: "Biljno mleko" });
   if (found.includes("sir")) suggestions.push({ from: "Sir", to: "Posni sir" });
+  if (found.includes("šećer")) suggestions.push({ from: "Šećer", to: "Smeđi šećer" });
   return { suggestions };
 }
